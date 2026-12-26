@@ -17,7 +17,8 @@
 </head>
 <body>
 <a class="saltar" href="#tours">Ir a los tours</a>
-<div class="carga" id="carga" aria-hidden="true"><p><span id="cargaNum">0</span> m</p></div>
+<div class="carga" id="carga" aria-hidden="true"><div><p class="marca">Combi Andina</p><div class="via"><svg viewBox="0 0 92 58"><use href="#combiDibujo"/></svg></div></div></div>
+<div class="telon" id="telon" aria-hidden="true"></div>
 
 <header class="barra">
   <a class="marca" href="#inicio">Combi Andina</a><a class="sello" href="#demo">Demo</a>
@@ -35,12 +36,12 @@
     <p class="altura" aria-hidden="true"><span id="altNum">0</span> m s. n. m.</p>
     <div class="perfil" id="perfil">
       <svg id="cerro" aria-hidden="true"><path id="cerroPath"/></svg>
-      <svg id="combi" viewBox="0 0 92 58" aria-hidden="true">
+      <svg id="combi" viewBox="0 0 92 58" aria-hidden="true"><g id="combiDibujo">
         <g fill="#1B4532"><rect x="18" y="1" width="16" height="9" rx="2"/><rect x="36" y="3" width="22" height="7" rx="2" fill="#0B8F92"/><rect x="60" y="0" width="10" height="10" rx="2" fill="#D8362A"/><rect x="12" y="10" width="64" height="2.5"/></g>
         <path d="M6 22q0-9 9-9h56q8 0 11 8l5 13v13q0 3-3 3H9q-3 0-3-3z" fill="#fff"/>
         <path d="M6 34h81v13q0 3-3 3H9q-3 0-3-3z" fill="#D8362A"/>
         <g fill="#1B4532"><rect x="12" y="18" width="15" height="12" rx="2"/><rect x="30" y="18" width="15" height="12" rx="2"/><rect x="48" y="18" width="15" height="12" rx="2"/><path d="M66 18h5q5 0 7 5l3 7H66z"/><circle cx="23" cy="50" r="8"/><circle cx="70" cy="50" r="8"/></g>
-        <circle cx="23" cy="50" r="3" fill="#fff"/><circle cx="70" cy="50" r="3" fill="#fff"/>
+        <circle cx="23" cy="50" r="3" fill="#fff"/><circle cx="70" cy="50" r="3" fill="#fff"/></g>
       </svg>
       <div class="saltos" id="saltos"></div>
     </div>

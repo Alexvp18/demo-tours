@@ -1,3 +1,11 @@
+/* La web siempre abre desde arriba. Solo va directo a una sección si se llega desde el menú de otra página. */
+history.scrollRestoration = "manual";
+const llegada = (() => {
+  const h = location.hash, tipo = performance.getEntriesByType("navigation")[0]?.type;
+  const interna = tipo === "navigate" && document.referrer.startsWith(location.origin + "/");
+  if (h) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  return interna && /^#[\w-]+$/.test(h) && h !== "#inicio" ? h : "";
+})();
 const calmado = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const movil = matchMedia("(max-width: 860px)").matches;
 /* ---------- Ruta: del mar al nevado ---------- */
@@ -44,7 +52,7 @@ function pintar(p) {
 }
 gsap.registerPlugin(ScrollTrigger);
 let lenis;
-if (!calmado) { lenis = new Lenis({ anchors: true }); lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+if (!calmado) { lenis = new Lenis(); lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
 dibujar(); pintar(0);
 const st = ScrollTrigger.create({ trigger: ".ruta", start: "top top", end: "bottom bottom", onUpdate: s => pintar(s.progress), onRefresh: s => { dibujar(); pintar(s.progress); } });
 const irA = y => lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo(0, y);
@@ -53,12 +61,40 @@ ScrollTrigger.create({ trigger: ".tours", start: "top bottom", end: "max", onUpd
 
 function barra() { const y = $(".tours").getBoundingClientRect().top; $(".barra").classList.toggle("solida", y <= 70 + $("#perfil").clientHeight); $(".wsp").classList.toggle("sube", y > innerHeight - 40); }
 barra();
-/* ---------- Carga ---------- */
+/* ---------- Saltos del menú: una cortina tapa el cambio y se aparece directo en la sección ---------- */
+const alInicio = y => { lenis?.resize(); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); ScrollTrigger.update(); };
+const espera = ms => new Promise(r => setTimeout(r, ms));
+function colocar(h) {
+  const d = document.querySelector(h); if (!d) return;
+  alInicio(h === "#inicio" ? 0 : Math.max(0, d.getBoundingClientRect().top + scrollY - (h === "#tours" ? 80 : $(".barra").offsetHeight)));
+  d.tabIndex = -1; d.focus({ preventScroll: true });
+}
+let saltando = false;
+async function saltar(h) {
+  if (saltando) return; if (calmado) return colocar(h);
+  saltando = true; const t = $("#telon");
+  t.className = "telon tapa"; await espera(380);
+  colocar(h); await espera(60);
+  t.className = "telon tapa abre"; await espera(560);
+  t.className = "telon"; saltando = false;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || a.dataset.cerrar !== undefined || a.dataset.tour || a.getAttribute("href").length < 2) return;
+  e.preventDefault(); saltar(a.getAttribute("href"));
+});
+
+/* ---------- Entrada ---------- */
 (async () => {
-  const limite = new Promise(r => setTimeout(r, 4000)); let n = 0;
-  const cargadas = Promise.all(fotos.map(f => f.decode().catch(() => {}).then(() => $("#cargaNum").textContent = Math.round(++n / N * 5364))));
-  await Promise.race([cargadas, limite]);
-  $("#carga").classList.add("fin"); setTimeout(() => $("#carga").remove(), 900);
+  const c = $("#carga"), via = $(".via"); let n = 0; lenis?.stop();
+  const cargadas = Promise.all(fotos.map(f => f.decode().catch(() => {}).then(() => via.style.setProperty("--p", ++n / N))));
+  await Promise.all([Promise.race([cargadas, espera(4000)]), espera(calmado || llegada ? 0 : 1500)]);
+  if (llegada) {
+    if (document.readyState !== "complete") await Promise.race([new Promise(r => addEventListener("load", r, { once: true })), espera(4000)]);
+    ScrollTrigger.refresh(); colocar(llegada);
+  } else alInicio(0);
+  if (!$("#ficha").open) lenis?.start();
+  if (!llegada && !calmado) { document.body.classList.add("entra"); setTimeout(() => document.body.classList.remove("entra"), 2600); }
+  c.classList.add("fin"); setTimeout(() => c.remove(), 1000);
 })();
 
 /* ---------- Tours ---------- */
@@ -74,13 +110,12 @@ const grande = matchMedia("(min-width: 861px) and (min-height: 600px) and (prefe
 const seccion = $(".tours"), ventana = $("#ventana"), carril = $("#carril");
 let tope = 0, avance = 0, puntos = [0];
 const dos = n => String(n).padStart(2, "0");
-const alInicio = y => lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
 function listar() {
   const r = TOURS.filter(t => (!fil.d || t.d === fil.d) && (!fil.c || t.c.includes(fil.c)));
   $("#cuenta").textContent = r.length ? `${r.length} ${r.length === 1 ? "tour" : "tours"}` : "No hay tours con esa combinación. Prueba otra duración u otro tipo.";
   $("#cTot").textContent = dos(r.length); $(".avance").hidden = !r.length;
   carril.innerHTML = r.map(t => `<li><a href="tour/${t.id}/" data-tour="${t.id}" aria-haspopup="dialog">${t.i ? `<img src="img/${t.i}-m.webp" alt="" loading="lazy">` : ""}<em>${t.c[0]}</em><strong>${t.n}</strong><span>${dias(t.d)}</span><b>S/ ${t.p} <small>por persona</small></b><i aria-hidden="true">↗</i></a></li>`).join("");
-  ventana.scrollLeft = 0; ScrollTrigger.refresh();
+  ventana.scrollLeft = 0; medirCarril(); ScrollTrigger.refresh();
   const y = seccion.getBoundingClientRect().top + scrollY; if (grande.matches && scrollY > y) alInicio(y);
   mover();
 }

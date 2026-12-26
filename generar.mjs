@@ -98,6 +98,7 @@ const rutas = [""];
 const agencia = { "@type": "TravelAgency", name: C.marca, url: dominio + "/", telephone: "+" + C.whatsapp, ...(C.correo && { email: C.correo }), ...(C.direccion && { address: { "@type": "PostalAddress", streetAddress: C.direccion, addressCountry: "PE" } }), sameAs: Object.values(C.redes).filter(Boolean) };
 escribir("index.html", leer("index.html")
   .replace(/<head>[\s\S]*?<\/head>/, () => cabeza({ r: "", ruta: "", titulo: `${C.marca} | Tours grupales por el Perú desde Lima`, desc: "Full days, campamentos y viajes de varios días por el Perú, con salida en grupo desde Lima.", datos: { "@context": "https://schema.org", ...agencia } }))
+  .replace(/(<div class="carga"[\s\S]*?<p class="marca">).*?<\/p>/, (_, a) => `${a}${e(C.marca)}</p>`)
   .replace(/<header class="barra[\s\S]*?<\/header>/, () => barra("", true))
   .replace(/<footer>[\s\S]*?<\/footer>/, () => pie("", true)));
 
