@@ -80,6 +80,8 @@ const pie = (r, inicio) => `<footer>
   <p class="gigante" aria-hidden="true">${e(C.marca)}</p>
   <a class="wsp" aria-label="Escribir por WhatsApp" data-wa="Hola, quisiera información sobre sus tours." href="${C.demo ? "#demo" : `https://wa.me/${C.whatsapp}`}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-3 .78.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.25-.12-1.460-.72-1.690-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06a6.700 6.700 0 0 1-3.350-2.930c-.25-.43.25-.4.72-1.340.08-.16.04-.3-.02-.42l-.76-1.830c-.2-.48-.4-.42-.56-.42h-.48a.92.92 0 0 0-.66.31c-.23.25-.87.85-.87 2.070s.89 2.400 1.010 2.570c.12.16 1.750 2.670 4.240 3.740 1.570.68 2.190.74 2.980.62.48-.07 1.460-.6 1.670-1.170.2-.58.2-1.070.14-1.180-.06-.1-.22-.16-.47-.29z"/></svg><b>WhatsApp</b></span></a>
 </footer>`;
+/* Cortina con la combi: la misma de la portada, para pasar de una página a otra */
+const TELON = `<div class="telon" id="telon" aria-hidden="true"><div><p class="marca">${e(C.marca)}</p><div class="via"><svg viewBox="0 0 92 58">${leer("index.html").match(/<g id="combiDibujo">[\s\S]*?<\/g>\s*<\/svg>|<g id="combiDibujo">[\s\S]*?(?=<\/svg>)/)[0].replace(/<\/svg>$/, "")}</svg></div></div></div>`;
 const pagina = ({ r, cuerpo, tour: idTour, ...m }) => `<!DOCTYPE html>
 <html lang="es-PE">
 ${cabeza({ r, ...m })}
@@ -90,6 +92,7 @@ ${barra(r)}
 ${cuerpo}
 </main>
 ${pie(r)}
+${TELON}
 <script src="${r}js/config.js"></script>${idTour ? `<script src="${r}js/datos.js"></script><script src="${r}js/fichas.js"></script><script src="${r}js/ficha.js"></script>` : ""}<script src="${r}js/comun.js"></script>
 </body>
 </html>
@@ -101,7 +104,7 @@ const rutas = [""];
 const agencia = { "@type": "TravelAgency", name: C.marca, url: dominio + "/", telephone: "+" + C.whatsapp, ...(C.correo && { email: C.correo }), ...(C.direccion && { address: { "@type": "PostalAddress", streetAddress: C.direccion, addressCountry: "PE" } }), sameAs: Object.values(C.redes).filter(Boolean) };
 escribir("index.html", leer("index.html")
   .replace(/<head>[\s\S]*?<\/head>/, () => cabeza({ r: "", ruta: "", titulo: `${C.marca} | Tours grupales por el Perú desde Lima`, desc: "Full days, campamentos y viajes de varios días por el Perú, con salida en grupo desde Lima.", datos: { "@context": "https://schema.org", ...agencia } }))
-  .replace(/(<div class="carga"[\s\S]*?<p class="marca">).*?<\/p>/, (_, a) => `${a}${e(C.marca)}</p>`)
+  .replace(/<p class="marca">.*?<\/p>/g, () => `<p class="marca">${e(C.marca)}</p>`)
   .replace(/<header class="barra[\s\S]*?<\/header>/, () => barra("", true))
   .replace(/<footer>[\s\S]*?<\/footer>/, () => pie("", true)));
 

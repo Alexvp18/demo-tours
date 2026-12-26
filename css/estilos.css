@@ -30,7 +30,13 @@ button,input,select{font:inherit;color:inherit}
 @keyframes sube{from{opacity:0;translate:0 22px}}
 @keyframes traqueteo{50%{transform:translateY(-2.5px) rotate(-.8deg)}}
 
-.telon{position:fixed;inset:0;z-index:40;background:var(--sol);transform:translateY(100%);visibility:hidden}
+.telon .marca{margin:0 0 2.4rem;font-size:clamp(2rem,7vw,3.6rem)}
+.telon .via,.telon .via svg{animation:none}
+.telon:not(.tapa) .via svg,.telon:not(.tapa) .via::after{transition:none}
+.telon.tapa .via{--p:1}
+.telon.tapa .via svg,.telon.tapa .via::after{transition-delay:.2s}
+.telon.tapa .via svg{animation:traqueteo .5s ease-in-out infinite}
+.telon{display:grid;place-items:center;text-align:center;position:fixed;inset:0;z-index:40;background:var(--sol);transform:translateY(100%);visibility:hidden}
 .telon.tapa{visibility:visible;transform:none;transition:transform .36s cubic-bezier(.5,0,.2,1)}
 .telon.abre{transform:translateY(-100%);transition:transform .55s cubic-bezier(.5,0,.1,1)}
 [tabindex="-1"]:focus{outline:0}

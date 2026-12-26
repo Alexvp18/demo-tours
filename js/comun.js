@@ -16,6 +16,28 @@ function muestra(t) {
   d.querySelector("button").onclick = () => d.close(); d.onclose = () => d.remove(); document.body.append(d); d.showModal();
 }
 
+/* ---------- Cortina con la combi: tapa la pantalla mientras se cambia de sección o de página ---------- */
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const sinAnimar = matchMedia("(prefers-reduced-motion: reduce)");
+const VIAJE = 1300; // lo que tarda la combi en cruzar, en milésimas de segundo
+let viajando = false;
+async function viajar(cambio, sale) {
+  if (viajando) return; if (sinAnimar.matches) return cambio();
+  viajando = true; const t = $("#telon");
+  t.classList.add("tapa"); await espera(400);
+  if (!sale) cambio();
+  await espera(VIAJE - 400);
+  if (sale) return cambio();
+  t.classList.add("abre"); await espera(580);
+  t.classList.remove("tapa", "abre"); viajando = false;
+}
+document.querySelectorAll('.barra nav a[href$="contacto/"]').forEach(a => a.addEventListener("click", e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || a.pathname === location.pathname) return;
+  e.preventDefault(); viajar(() => location.href = a.href, true);
+}));
+/* Al volver con el botón Atrás, la página puede aparecer tal como quedó: se quita la cortina */
+addEventListener("pageshow", e => { if (e.persisted) { $("#telon")?.classList.remove("tapa", "abre"); viajando = false; } });
+
 /* ---------- Medición: solo con Google Analytics configurado y permiso del visitante ---------- */
 const memoria = { get: () => { try { return localStorage.getItem("cookies"); } catch { return null; } }, set: v => { try { localStorage.setItem("cookies", v); } catch {} } };
 let midiendo = false;

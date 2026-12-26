@@ -63,21 +63,12 @@ function barra() { const y = $(".tours").getBoundingClientRect().top; $(".barra"
 barra();
 /* ---------- Saltos del menú: una cortina tapa el cambio y se aparece directo en la sección ---------- */
 const alInicio = y => { lenis?.resize(); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); ScrollTrigger.update(); };
-const espera = ms => new Promise(r => setTimeout(r, ms));
 function colocar(h) {
   const d = document.querySelector(h); if (!d) return;
   alInicio(h === "#inicio" ? 0 : Math.max(0, d.getBoundingClientRect().top + scrollY - (h === "#tours" ? 80 : $(".barra").offsetHeight)));
   d.tabIndex = -1; d.focus({ preventScroll: true });
 }
-let saltando = false;
-async function saltar(h) {
-  if (saltando) return; if (calmado) return colocar(h);
-  saltando = true; const t = $("#telon");
-  t.className = "telon tapa"; await espera(380);
-  colocar(h); await espera(60);
-  t.className = "telon tapa abre"; await espera(560);
-  t.className = "telon"; saltando = false;
-}
+const saltar = h => viajar(() => colocar(h));
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || a.dataset.cerrar !== undefined || a.dataset.tour || a.getAttribute("href").length < 2) return;
   e.preventDefault(); saltar(a.getAttribute("href"));
@@ -87,7 +78,7 @@ document.addEventListener("click", e => {
 (async () => {
   const c = $("#carga"), via = $(".via"); let n = 0; lenis?.stop();
   const cargadas = Promise.all(fotos.map(f => f.decode().catch(() => {}).then(() => via.style.setProperty("--p", ++n / N))));
-  await Promise.all([Promise.race([cargadas, espera(4000)]), espera(calmado || llegada ? 0 : 1500)]);
+  await Promise.all([Promise.race([cargadas, espera(4000)]), espera(calmado ? 0 : llegada ? 1000 : 1500)]);
   if (llegada) {
     if (document.readyState !== "complete") await Promise.race([new Promise(r => addEventListener("load", r, { once: true })), espera(4000)]);
     ScrollTrigger.refresh(); colocar(llegada);
