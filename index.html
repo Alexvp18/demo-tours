@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combi Andina | Tours grupales por el Perú desde Lima</title>
+<meta name="description" content="Full days, campamentos y viajes de varios días por el Perú, con salida en grupo desde Lima.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EEE2CB">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_PE"><meta property="og:site_name" content="Combi Andina">
+<meta property="og:title" content="Combi Andina | Tours grupales por el Perú desde Lima"><meta property="og:description" content="Full days, campamentos y viajes de varios días por el Perú, con salida en grupo desde Lima.">
+<link rel="canonical" href="https://alexvp18.github.io/demo-tours/"><meta property="og:url" content="https://alexvp18.github.io/demo-tours/"><meta property="og:image" content="https://alexvp18.github.io/demo-tours/img/og/huaguruncho.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EEE2CB'/%3E%3Cpath d='M3 25 12 10l5 7 4-5 8 13z' fill='%231B4532'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<a class="saltar" href="#tours">Ir a los tours</a>
+<div class="carga" id="carga" aria-hidden="true"><p><span id="cargaNum">0</span> m</p></div>
+
+<header class="barra">
+  <a class="marca" href="#inicio">Combi Andina</a><a class="sello" href="#demo">Demo</a>
+  <nav aria-label="Principal">
+    <a href="#tours">Tours</a><a href="#cuando">Cuándo ir</a><a href="#nosotros">Nosotros</a><a href="contacto/">Contacto</a>
+  </nav>
+  <a class="boton" data-wa="Hola, quisiera información sobre sus tours." href="#demo">WhatsApp</a>
+</header>
+
+<main>
+<section class="ruta" id="inicio" aria-label="Ruta del mar al nevado">
+  <div class="escena">
+    <div class="fotos" id="fotos"></div>
+    <div class="nubes" aria-hidden="true"><img src="img/nube.webp" alt=""><img src="img/nube.webp" alt=""><img src="img/nube.webp" alt=""></div>
+    <div class="textos" id="textos"></div>
+    <p class="altura" aria-hidden="true"><span id="altNum">0</span> m s. n. m.</p>
+    <div class="perfil" id="perfil">
+      <svg id="cerro" aria-hidden="true"><path id="cerroPath"/></svg>
+      <svg id="combi" viewBox="0 0 92 58" aria-hidden="true">
+        <g fill="#1B4532"><rect x="18" y="1" width="16" height="9" rx="2"/><rect x="36" y="3" width="22" height="7" rx="2" fill="#0B8F92"/><rect x="60" y="0" width="10" height="10" rx="2" fill="#D8362A"/><rect x="12" y="10" width="64" height="2.5"/></g>
+        <path d="M6 22q0-9 9-9h56q8 0 11 8l5 13v13q0 3-3 3H9q-3 0-3-3z" fill="#fff"/>
+        <path d="M6 34h81v13q0 3-3 3H9q-3 0-3-3z" fill="#D8362A"/>
+        <g fill="#1B4532"><rect x="12" y="18" width="15" height="12" rx="2"/><rect x="30" y="18" width="15" height="12" rx="2"/><rect x="48" y="18" width="15" height="12" rx="2"/><path d="M66 18h5q5 0 7 5l3 7H66z"/><circle cx="23" cy="50" r="8"/><circle cx="70" cy="50" r="8"/></g>
+        <circle cx="23" cy="50" r="3" fill="#fff"/><circle cx="70" cy="50" r="3" fill="#fff"/>
+      </svg>
+      <div class="saltos" id="saltos"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tours" id="tours">
+  <div class="cab"><h2>Elige tu próxima salida</h2><p>Toca un tour para ver sus horarios, qué incluye y qué llevar.</p></div>
+  <div class="filtros">
+    <fieldset><legend>Duración</legend><div id="fDur"></div></fieldset>
+    <fieldset><legend>Tipo de viaje</legend><div id="fCat"></div></fieldset>
+  </div>
+  <div class="tablero">
+    <figure class="visor" aria-hidden="true"><img id="visorImg" src="img/huaguruncho-m.webp" alt=""><figcaption id="visorTxt"></figcaption></figure>
+    <div><p id="cuenta" role="status"></p><ul id="lista"></ul><button class="boton claro" id="mas" type="button"></button></div>
+  </div>
+</section>
+
+<section class="detalle" id="ficha" aria-labelledby="fTitulo">
+  <div class="portada" id="fPortada"><img id="fImg" alt=""><h2 id="fTitulo" tabindex="-1"></h2><p id="fRef"></p></div>
+  <div class="cuerpo">
+    <div id="fDatos"></div>
+    <form id="reserva" novalidate>
+      <p class="precio" id="fPrecio"></p>
+      <label>Fecha del viaje<select name="fecha" id="fecha"></select></label>
+      <label><span id="puntoTxt"></span><select name="punto" id="punto"></select></label>
+      <div class="cant"><span id="lv">Viajeros</span><button type="button" data-n="-1" aria-label="Quitar un viajero">−</button><output id="viajeros" aria-labelledby="lv">2</output><button type="button" data-n="1" aria-label="Agregar un viajero">+</button></div>
+      <label>Tu nombre<input name="nombre" autocomplete="given-name" aria-describedby="err"></label>
+      <p id="err" class="err" role="alert"></p>
+      <p class="total">Total estimado <b id="total"></b></p>
+      <button class="boton">Reservar por WhatsApp</button>
+      <p class="nota">Se abrirá WhatsApp con tu pedido escrito. Nada se cobra aquí.</p>
+      <a class="volver" id="fPagina" href="#">Abrir la página de este tour</a>
+      <a class="volver" href="#tours">Elegir otro tour</a>
+    </form>
+  </div>
+</section>
+
+<section class="cuando" id="cuando">
+  <div class="mesTxt"><h2>¿En qué mes viajas?</h2><div aria-live="polite"><h3 id="mesN"></h3><p id="mesT"></p><a class="boton" id="mesB" href="#"></a></div></div>
+  <div class="rueda"><div class="luna"><img id="mesI" src="img/paracas-m.webp" alt=""></div><div id="meses" role="group" aria-label="Meses"></div></div>
+</section>
+
+<section class="nosotros" id="nosotros">
+  <img src="img/grupo.webp" alt="Grupo de caminantes cruzando un nevado" loading="lazy" width="1800" height="1125">
+  <div><h2>Súbete a la combi</h2><p>Aquí va la historia de tu agencia: quiénes la formaron, cómo viajan y qué cuidan en cada ruta. Tus viajeros quieren saber con quién van.</p></div>
+</section>
+</main>
+
+<footer>
+  <p class="demo" id="demo"><b>Web de demostración.</b> La marca, los precios, las fechas y los datos de contacto son de ejemplo. No se venden tours ni se reciben reservas aquí.</p>
+  <div class="pie">
+    <p>Lunes a viernes, 9:00 a 20:00<br>Sábados, 9:00 a 14:00</p>
+    <p>Tu número de WhatsApp<br><a href="mailto:correo@example.com">correo@example.com</a><br>Lima, Perú</p>
+    
+    <p><a href="contacto/">Contacto</a><br><a href="condiciones/">Condiciones de viaje</a><br><a href="privacidad/">Privacidad</a><br><a href="libro-de-reclamaciones/">Libro de Reclamaciones</a><button type="button" class="enlace" data-cookies hidden>Configurar cookies</button></p>
+    <details><summary>Créditos de las fotos</summary><ul id="creditos"></ul></details>
+  </div>
+  <p class="empresa">Razón social de tu agencia, RUC 00000000000</p>
+  <p class="gigante" aria-hidden="true">Combi Andina</p>
+</footer>
+<script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script><script src="js/lenis.min.js"></script>
+<script src="js/config.js"></script><script src="js/datos.js"></script><script src="js/fichas.js"></script><script src="js/creditos.js"></script>
+<script src="js/ficha.js"></script><script src="js/comun.js"></script><script src="js/app.js"></script>
+</body>
+</html>
