@@ -44,58 +44,102 @@ function pintar(p) {
 }
 gsap.registerPlugin(ScrollTrigger);
 let lenis;
-if (!calmado) { lenis = new Lenis({ anchors: { offset: -70 } }); lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+if (!calmado) { lenis = new Lenis({ anchors: true }); lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
 dibujar(); pintar(0);
 const st = ScrollTrigger.create({ trigger: ".ruta", start: "top top", end: "bottom bottom", onUpdate: s => pintar(s.progress), onRefresh: s => { dibujar(); pintar(s.progress); } });
 const irA = y => lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo(0, y);
 saltos.forEach((b, i) => b.onclick = () => irA(st.start + (st.end - st.start) * i / (N - 1)));
 ScrollTrigger.create({ trigger: ".tours", start: "top bottom", end: "max", onUpdate: barra, onToggle: barra, onRefresh: barra });
 
-function barra() { $(".barra").classList.toggle("solida", $(".tours").getBoundingClientRect().top <= 70 + $("#perfil").clientHeight); }
+function barra() { const y = $(".tours").getBoundingClientRect().top; $(".barra").classList.toggle("solida", y <= 70 + $("#perfil").clientHeight); $(".wsp").classList.toggle("sube", y > innerHeight - 40); }
+barra();
 /* ---------- Carga ---------- */
 (async () => {
-  const tope = new Promise(r => setTimeout(r, 4000)); let n = 0;
+  const limite = new Promise(r => setTimeout(r, 4000)); let n = 0;
   const cargadas = Promise.all(fotos.map(f => f.decode().catch(() => {}).then(() => $("#cargaNum").textContent = Math.round(++n / N * 5364))));
-  await Promise.race([cargadas, tope]);
+  await Promise.race([cargadas, limite]);
   $("#carga").classList.add("fin"); setTimeout(() => $("#carga").remove(), 900);
 })();
 
 /* ---------- Tours ---------- */
-const fil = { d: 0, c: "" }; let todo = false;
+const fil = { d: 0, c: "" };
 const grupo = (id, ops, k) => { $(id).innerHTML = ops.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${fil[k] == v}">${t}</button>`).join("");
-  $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; fil[k] = k === "d" ? +b.dataset.v : b.dataset.v; todo = false;
+  $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; fil[k] = k === "d" ? +b.dataset.v : b.dataset.v;
     [...$(id).children].forEach(x => x.setAttribute("aria-pressed", x === b)); listar(); }; };
 grupo("#fDur", [[0, "Todas"], [1, "Full day"], [2, "2 días"], [3, "3 días"], [4, "4 días"]], "d");
 grupo("#fCat", [["", "Todos"], ["Trekking", "Trekking"], ["Vivencial", "Vivencial"], ["City tour", "City tour"], ["Festival", "Festival"]], "c");
-const ver = t => { if (!t?.i) return; $("#visorImg").src = `img/${t.i}-m.webp`; $("#visorTxt").textContent = t.n; };
+/* Carrusel: en pantallas grandes la sección se queda fija y las tarjetas avanzan al bajar.
+   En celular, pantallas bajas o con movimiento reducido, se desliza con el dedo. */
+const grande = matchMedia("(min-width: 861px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)");
+const seccion = $(".tours"), ventana = $("#ventana"), carril = $("#carril");
+let tope = 0, avance = 0, puntos = [0];
+const dos = n => String(n).padStart(2, "0");
+const alInicio = y => lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
 function listar() {
-  const r = TOURS.filter(t => (!fil.d || t.d === fil.d) && (!fil.c || t.c.includes(fil.c))), v = todo ? r : r.slice(0, 10);
+  const r = TOURS.filter(t => (!fil.d || t.d === fil.d) && (!fil.c || t.c.includes(fil.c)));
   $("#cuenta").textContent = r.length ? `${r.length} ${r.length === 1 ? "tour" : "tours"}` : "No hay tours con esa combinación. Prueba otra duración u otro tipo.";
-  $("#lista").innerHTML = v.map(t => `<li><a href="tour/${t.id}/" data-tour="${t.id}"${t.id === actual?.id ? ' aria-current="true"' : ""}>${t.i ? `<img src="img/${t.i}-m.webp" alt="" loading="lazy">` : "<i></i>"}<strong>${t.n}</strong><b>S/ ${t.p}</b><span>${dias(t.d)}. ${t.c.join(", ")}</span></a></li>`).join("");
-  $("#mas").hidden = v.length === r.length; $("#mas").style.display = v.length === r.length ? "none" : ""; $("#mas").textContent = `Ver los ${r.length} tours`;
-  ver(v.find(t => t.i)); ScrollTrigger.refresh();
+  $("#cTot").textContent = dos(r.length); $(".avance").hidden = !r.length;
+  carril.innerHTML = r.map(t => `<li><a href="tour/${t.id}/" data-tour="${t.id}" aria-haspopup="dialog">${t.i ? `<img src="img/${t.i}-m.webp" alt="" loading="lazy">` : ""}<em>${t.c[0]}</em><strong>${t.n}</strong><span>${dias(t.d)}</span><b>S/ ${t.p} <small>por persona</small></b><i aria-hidden="true">↗</i></a></li>`).join("");
+  ventana.scrollLeft = 0; ScrollTrigger.refresh();
+  const y = seccion.getBoundingClientRect().top + scrollY; if (grande.matches && scrollY > y) alInicio(y);
+  mover();
 }
-$("#mas").onclick = () => { const n = $("#lista").children.length; todo = true; listar(); $("#lista").children[n]?.firstChild.focus({ preventScroll: true }); };
-["mouseover", "focusin"].forEach(ev => $("#lista").addEventListener(ev, e => { const a = e.target.closest("a"); if (a) ver(tour(a.dataset.tour)); }));
+function medirCarril() {
+  seccion.classList.toggle("libre", !grande.matches);
+  tope = Math.max(0, carril.scrollWidth - ventana.clientWidth);
+  const li = [...carril.children]; puntos = li.map(x => tope ? Math.min(1, (x.offsetLeft - li[0].offsetLeft) / tope) : 0);
+  seccion.style.height = grande.matches ? `${innerHeight + tope * .6}px` : "";
+  if (!grande.matches) carril.style.transform = "";
+}
+function mover() {
+  if (grande.matches) {
+    const largo = seccion.offsetHeight - innerHeight;
+    avance = largo > 0 ? lim(-seccion.getBoundingClientRect().top / largo) : 0;
+    carril.style.transform = `translate3d(${-avance * tope}px,0,0)`;
+  } else avance = tope ? lim(ventana.scrollLeft / tope) : 0;
+  const n = carril.children.length;
+  $("#cNum").textContent = dos(Math.round(avance * (n - 1)) + 1); $("#cBarra").style.transform = `scaleX(${tope ? Math.max(.04, avance) : 1})`;
+  $("#antes").disabled = avance <= .001; $("#luego").disabled = !tope || avance >= .999;
+}
+function irTarjeta(p) {
+  if (grande.matches) irA(seccion.getBoundingClientRect().top + scrollY + p * (seccion.offsetHeight - innerHeight));
+  else ventana.scrollTo({ left: p * tope, behavior: calmado ? "auto" : "smooth" });
+}
+$("#luego").onclick = () => irTarjeta(puntos.find(p => p > avance + .005) ?? 1);
+$("#antes").onclick = () => irTarjeta(puntos.findLast(p => p < avance - .005) ?? 0);
+ventana.addEventListener("scroll", mover, { passive: true }); addEventListener("scroll", mover, { passive: true });
+ScrollTrigger.addEventListener("refreshInit", medirCarril); ScrollTrigger.addEventListener("refresh", mover);
+/* Con el teclado, la tarjeta enfocada siempre queda a la vista */
+carril.addEventListener("focusin", e => { if (grande.matches && e.target.matches(":focus-visible")) irTarjeta(puntos[[...carril.children].indexOf(e.target.closest("li"))]); });
+/* Las fotos se cargan poco antes de llegar, para que ninguna aparezca vacía al avanzar */
+new IntersectionObserver((v, o) => { if (!v[0].isIntersecting || !grande.matches) return; carril.querySelectorAll("img").forEach(i => i.loading = "eager"); }, { rootMargin: "100% 0px" }).observe(seccion);
 listar();
 
-/* ---------- Ficha del tour elegido ---------- */
-function mostrar(id, mover) {
+/* ---------- Ventana con la ficha y la reserva ---------- */
+const ficha = $("#ficha"); let enHistorial = false;
+const url = (m, u) => { try { history[m](m === "pushState" ? { ficha: 1 } : null, "", u); return true; } catch { return false; } };
+function mostrar(id, directo) {
   const t = tour(id), f = FICHAS[id]; if (!t || !f) return;
   $("#fTitulo").textContent = t.n; $("#fPortada").classList.toggle("sinfoto", !t.i);
   if (t.i) $("#fImg").src = `img/${t.i}${movil ? "-m" : ""}.webp`; else $("#fImg").removeAttribute("src");
   $("#fRef").textContent = t.ref ? `Foto referencial: ${t.ref}` : "";
   $("#fDatos").innerHTML = fichaHTML(t, f);
   $("#fPagina").href = `tour/${id}/`;
-  cargarReserva(t);
-  document.querySelectorAll("#lista a").forEach(a => a.dataset.tour === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-  ScrollTrigger.refresh();
-  if (mover) { medir("view_item", { tour: id }); history.replaceState(null, "", `?tour=${id}`); lenis?.resize(); $("#fTitulo").focus({ preventScroll: true }); irA($("#ficha").getBoundingClientRect().top + scrollY - 60); }
+  cargarReserva(t); medir("view_item", { tour: id });
+  if (!directo && !ficha.open) { url("replaceState", location.pathname); enHistorial = url("pushState", `?tour=${id}`); }
+  if (!ficha.open) ficha.showModal();
+  ficha.scrollTop = 0; $("#fTitulo").focus({ preventScroll: true });
+  lenis?.stop(); document.documentElement.classList.add("conFicha");
 }
-document.addEventListener("click", e => { const a = e.target.closest("[data-tour]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); mostrar(a.dataset.tour, true); });
+ficha.addEventListener("close", () => {
+  lenis?.start(); document.documentElement.classList.remove("conFicha");
+  if (enHistorial) { enHistorial = false; history.back(); } else if (location.search) url("replaceState", location.pathname);
+});
+addEventListener("popstate", () => { const id = new URLSearchParams(location.search).get("tour"); if (!id && ficha.open) { enHistorial = false; ficha.close(); } else if (id && !ficha.open) mostrar(id, true); });
+ficha.addEventListener("click", e => { if (e.target === ficha || e.target.closest("[data-cerrar]")) { e.preventDefault(); ficha.close(); } });
+document.addEventListener("click", e => { const a = e.target.closest("[data-tour]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); mostrar(a.dataset.tour); });
 const pedido = new URLSearchParams(location.search).get("tour");
-mostrar(tour(pedido) ? pedido : "huaguruncho");
-if (tour(pedido)) addEventListener("load", () => mostrar(pedido, true));
+if (tour(pedido)) mostrar(pedido, true);
 
 /* ---------- Meses ---------- */
 let giro = 0;

@@ -60,7 +60,6 @@ const barra = (r, inicio) => { const h = inicio ? "" : r || "./"; return `<heade
   <nav aria-label="Principal">
     <a href="${h}#tours">Tours</a><a href="${h}#cuando">Cuándo ir</a><a href="${h}#nosotros">Nosotros</a><a href="${r}contacto/">Contacto</a>
   </nav>
-  <a class="boton" data-wa="Hola, quisiera información sobre sus tours." href="${C.demo ? "#demo" : `https://wa.me/${C.whatsapp}`}">WhatsApp</a>
 </header>`; };
 const telefono = C.demo ? "Tu número de WhatsApp" : "+" + C.whatsapp.replace(/^51(\d{3})(\d{3})(\d{3})$/, "51 $1 $2 $3");
 const enlaceTel = C.demo ? telefono : `<a href="tel:+${C.whatsapp}">${telefono}</a>`;
@@ -76,6 +75,7 @@ const pie = (r, inicio) => `<footer>
   </div>
   ${C.razonSocial ? `<p class="empresa">${e(C.razonSocial)}${C.ruc ? `, RUC ${e(C.ruc)}` : ""}${C.registroTurismo ? `, registro turístico ${e(C.registroTurismo)}` : ""}</p>` : ""}
   <p class="gigante" aria-hidden="true">${e(C.marca)}</p>
+  <a class="wsp" aria-label="Escribir por WhatsApp" data-wa="Hola, quisiera información sobre sus tours." href="${C.demo ? "#demo" : `https://wa.me/${C.whatsapp}`}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-3 .78.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.25-.12-1.460-.72-1.690-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06a6.700 6.700 0 0 1-3.350-2.930c-.25-.43.25-.4.72-1.340.08-.16.04-.3-.02-.42l-.76-1.830c-.2-.48-.4-.42-.56-.42h-.48a.92.92 0 0 0-.66.31c-.23.25-.87.85-.87 2.070s.89 2.400 1.010 2.570c.12.16 1.750 2.670 4.240 3.740 1.570.68 2.190.74 2.980.62.48-.07 1.460-.6 1.670-1.170.2-.58.2-1.070.14-1.180-.06-.1-.22-.16-.47-.29z"/></svg><b>WhatsApp</b></span></a>
 </footer>`;
 const pagina = ({ r, cuerpo, tour: idTour, ...m }) => `<!DOCTYPE html>
 <html lang="es-PE">
