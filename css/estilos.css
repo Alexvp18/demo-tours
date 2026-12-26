@@ -19,6 +19,9 @@ button,input,select{font:inherit;color:inherit}
 .boton.claro:hover{background:var(--sol)}
 
 .carga{position:fixed;inset:0;z-index:50;background:var(--sol);display:grid;place-items:center;text-align:center;border-radius:0 0 50% 50%/0;transition:transform .95s cubic-bezier(.65,0,.2,1),border-radius .95s cubic-bezier(.65,0,.2,1)}
+/* Si algo falla, la entrada se retira sola */
+.carga{animation:retira .5s 8s forwards}
+@keyframes retira{to{opacity:0;visibility:hidden}}
 .carga .marca{margin:0 0 2.4rem;font-size:clamp(2rem,7vw,3.6rem);animation:sube .6s cubic-bezier(.2,.8,.2,1) both}
 .via{--p:0;position:relative;width:min(320px,72vw);margin:auto;padding-top:56px;border-bottom:4px solid rgba(27,69,50,.18);animation:sube .6s .1s cubic-bezier(.2,.8,.2,1) both}
 .via::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--noche);transform:scaleX(var(--p));transform-origin:0 50%;transition:transform 1.1s cubic-bezier(.4,0,.2,1)}

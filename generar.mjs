@@ -1,10 +1,13 @@
 /* Crea las páginas a partir de js/config.js, js/datos.js, js/fichas.js y js/creditos.js.
    Uso: node generar.mjs
    Siempre actualiza la web local. La carpeta publicar/ solo se crea si config.js está completo. */
-import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const AQUI = path.dirname(fileURLToPath(import.meta.url)); process.chdir(AQUI);
 const leer = f => fs.readFileSync(f, "utf8");
-const escribir = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
+/* Cada css y js lleva una marca de su contenido: si cambia, el navegador no usa la copia guardada de antes. */
+const marcas = {}, marcaDe = f => marcas[f] ??= createHash("sha1").update(leer(f)).digest("hex").slice(0, 8);
+const conMarca = s => s.replace(/((?:href|src)="[^"?]*?)((?:css|js)\/[\w.-]+\.(?:css|js))(?:\?v=\w+)?"/g, (_, a, f) => `${a}${f}?v=${marcaDe(f)}"`);
+const escribir = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, f.endsWith(".html") ? conMarca(s) : s); };
 const { CONFIG: C, TOURS, PARADAS, MESES, FICHAS, CREDITOS, fichaHTML, dias } =
   new Function(["config", "datos", "fichas", "creditos", "ficha"].map(f => leer(`js/${f}.js`)).join("\n") + "\nreturn {CONFIG,TOURS,PARADAS,MESES,FICHAS,CREDITOS,fichaHTML,dias}")();
 const e = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
