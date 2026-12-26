@@ -51,3 +51,14 @@ const MESES = [
   ["Noviembre","Clima templado en los valles de Junín.","Cañón de Shucto y laguna de Paca","paca"],
   ["Diciembre","Arranca el verano en la costa, ideal para fin de año.","Paracas e Ica","paracas"]
 ];
+
+/* Testimonios de la portada. n: nombre, id: tour, t: texto.
+   ejemplo:true marca los inventados para la muestra. En la web de una agencia se cambian por opiniones reales, con permiso de cada viajero. */
+const TESTIMONIOS = [
+  {n:"Lucía", id:"huancaya", t:"Fui sola y volví con un grupo de amigos. El agua turquesa se ve mejor que en las fotos.", ejemplo:true},
+  {n:"Marco", id:"marcahuasi", t:"Dormir en carpa sobre la meseta valió cada paso de la subida. El guía esperó a todos, sin apuros.", ejemplo:true},
+  {n:"Rosa", id:"lachay", t:"Llevé a mis papás y caminaron tranquilos. Salimos temprano y a la hora de cenar ya estábamos en casa.", ejemplo:true},
+  {n:"Diego", id:"huaguruncho", t:"La caminata exige, pero llegar a la laguna frente al nevado es otra cosa. Lleven abrigo de verdad.", ejemplo:true},
+  {n:"Carla", id:"paracas", t:"Islas en la mañana y dunas al atardecer. No tuvimos que coordinar nada, solo subirnos a la combi.", ejemplo:true},
+  {n:"Andrés", id:"rupac", t:"Ver el amanecer desde las ruinas me quitó el cansancio. Ya estamos buscando fecha para el siguiente.", ejemplo:true}
+];

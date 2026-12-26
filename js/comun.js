@@ -19,22 +19,39 @@ function muestra(t) {
 /* ---------- Cortina con la combi: tapa la pantalla mientras se cambia de sección o de página ---------- */
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const sinAnimar = matchMedia("(prefers-reduced-motion: reduce)");
-const VIAJE = 1300; // lo que tarda la combi en cruzar, en milésimas de segundo
 let viajando = false;
-async function viajar(cambio, sale) {
+/* Dentro de la portada: tapa, cambia y destapa en unas 7 décimas de segundo */
+async function viajar(cambio) {
   if (viajando) return; if (sinAnimar.matches) return cambio();
   viajando = true; const t = $("#telon");
-  t.classList.add("tapa"); await espera(400);
-  if (!sale) cambio();
-  await espera(VIAJE - 400);
-  if (sale) return cambio();
-  t.classList.add("abre"); await espera(580);
+  t.classList.add("tapa"); await espera(210);
+  cambio(); await espera(230);
+  t.classList.add("abre"); await espera(300);
   t.classList.remove("tapa", "abre"); viajando = false;
 }
-document.querySelectorAll('.barra nav a[href$="contacto/"]').forEach(a => a.addEventListener("click", e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || a.pathname === location.pathname) return;
-  e.preventDefault(); viajar(() => location.href = a.href, true);
-}));
+/* Hacia otra página: se empieza a cargar enseguida; la combi solo acompaña lo que tarde de verdad */
+function partir(url) {
+  if (!sinAnimar.matches) $("#telon").classList.add("tapa");
+  setTimeout(() => location.href = url, sinAnimar.matches ? 0 : 120);
+}
+/* Al acercar el mouse o el dedo a un enlace, su página se adelanta */
+const adelantadas = new Set();
+["pointerover", "touchstart", "focusin"].forEach(ev => document.addEventListener(ev, e => {
+  const a = e.target.closest?.("a[href]"); if (!a || a.origin !== location.origin || a.pathname === location.pathname || adelantadas.has(a.pathname) || navigator.connection?.saveData) return;
+  adelantadas.add(a.pathname); const l = document.createElement("link"); l.rel = "prefetch"; l.href = a.origin + a.pathname; document.head.append(l);
+}, { passive: true }));
+document.addEventListener("click", e => {
+  const a = e.target.closest('.barra nav a[href$="contacto/"], [data-tour], .otros a');
+  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.pathname === location.pathname) return;
+  e.preventDefault(); partir(a.href);
+});
+/* Botones que siguen un poco al cursor */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !sinAnimar.matches) document.querySelectorAll(".iman, form .boton").forEach(b => {
+  b.classList.add("iman");
+  b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(), [x, y] = (b.style.translate || "0 0").split(" ").map(parseFloat);
+    b.classList.add("tira"); b.style.translate = `${((e.clientX - r.left + x - r.width / 2) * .2).toFixed(1)}px ${((e.clientY - r.top + (y || 0) - r.height / 2) * .3).toFixed(1)}px`; });
+  b.addEventListener("pointerleave", () => { b.classList.remove("tira"); b.style.translate = ""; });
+});
 /* Al volver con el botón Atrás, la página puede aparecer tal como quedó: se quita la cortina */
 addEventListener("pageshow", e => { if (e.persisted) { $("#telon")?.classList.remove("tapa", "abre"); viajando = false; } });
 
@@ -91,7 +108,7 @@ if ($("#reserva")) {
     $("#err").textContent = nom ? "" : "Escribe tu nombre para armar la reserva."; f.nombre.setAttribute("aria-invalid", !nom); if (!nom) return f.nombre.focus();
     medir("generate_lead", { tour: actual.id, value: viajeros * actual.p, currency: "PEN" });
     abrirWA(`Hola, soy ${nom}. Quiero reservar ${actual.n} (${dias(actual.d)}).\nFecha: ${f.fecha.value}\n${d.turno ? "Horario" : d.ant ? "Embarque la noche anterior" : "Embarque"}: ${f.punto.value}\nViajeros: ${viajeros}\nTotal estimado: S/ ${viajeros * actual.p}`); };
-  if (document.body.dataset.pagina) cargarReserva(tour(document.body.dataset.pagina));
+  if (document.body.dataset.pagina) { cargarReserva(tour(document.body.dataset.pagina)); medir("view_item", { tour: actual.id }); }
 }
 
 /* ---------- Contacto y Libro de Reclamaciones ---------- */
